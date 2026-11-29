@@ -59,6 +59,7 @@ Conta e sessão, com senha em hash. O token de redefinição fica no Redis por 1
 - `GET /pagamentos`, `POST /pagamentos`, `GET /pagamentos/:nId`, `POST /pagamentos/:nId/quitar`
 - `GET /rendas` e `POST /rendas`
 - `GET /investimentos`, `PUT /investimentos/autorizacao` e `GET /investimentos/:nId`
+- `POST /leituras/imagem`, com o arquivo no campo `cArquivo`
 
 Todas pedem `Authorization: Bearer`. O saldo soma os lançamentos da conta e ignora os marcados como somente exibição. O lançamento de outra conta responde 404.
 
@@ -257,9 +258,13 @@ SMTP_PORT=
 SMTP_USUARIO=
 SMTP_SENHA=
 SMTP_DE=
+GEMINI_API_KEY=
+GEMINI_MODELO=gemini-3.5-flash-lite
 ```
 
 `SMTP_HOST` e `SMTP_DE` enviam o código de redefinição de senha. Sem eles, a recuperação responde que o e-mail não está configurado e não devolve o código. Na demonstração, use uma caixa de captura (Mailtrap ou equivalente). O comprovante fica em `backend/uploads/`, fora do Git.
+
+`GEMINI_API_KEY` lê a foto de um boleto ou de um PIX e devolve uma proposta de conta. Sem a chave, essa leitura responde que não está configurada. Um QR de PIX com valor e nome é lido no servidor e não chama o modelo. A conta só é gravada quando a pessoa salva o formulário.
 
 ---
 

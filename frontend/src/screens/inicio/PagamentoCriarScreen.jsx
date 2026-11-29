@@ -6,8 +6,8 @@ import { BotaoPrimario } from "../../components/atoms/BotaoPrimario";
 import { CampoFormulario } from "../../components/molecules/CampoFormulario";
 import { pagamentoChaveListar } from "../../services/chavesConsulta";
 import { pagamentoCriar, pagamentoLembreteAgendar } from "../../services/pagamentoService";
-import { dataIsoMontar, dataMascaraAplicar } from "../../services/transacaoService";
-import { valorInterpretar, valorMascaraAplicar } from "../../services/valorFormatar";
+import { dataExibir, dataIsoMontar, dataMascaraAplicar } from "../../services/transacaoService";
+import { valorInterpretar, valorMascaraAplicar, valorMascaraDeNumero } from "../../services/valorFormatar";
 import { sessaoUsuarioObter } from "../../store/sessaoSlice";
 import { oCores } from "../../theme/cores";
 
@@ -21,14 +21,17 @@ const oErrosVazios = {
     cLembrete: ""
 };
 
-export function PagamentoCriarScreen({ navigation }) {
+export function PagamentoCriarScreen({ navigation, route }) {
+    const oProposta = route.params?.oProposta;
     const nUsuarioId = useSelector(sessaoUsuarioObter)?.nId;
     const oConsultaCliente = useQueryClient();
-    const [cDescricao, setCDescricao] = useState("");
-    const [cValor, setCValor] = useState("");
-    const [cPeriodicidade, setCPeriodicidade] = useState("Mensal");
-    const [cVencimento, setCVencimento] = useState("");
-    const [cLembrete, setCLembrete] = useState("1");
+    const [cDescricao, setCDescricao] = useState(oProposta?.cDescricao || "");
+    const [cValor, setCValor] = useState(oProposta?.nValor ? valorMascaraDeNumero(oProposta.nValor) : "");
+    const [cPeriodicidade, setCPeriodicidade] = useState(oProposta?.cPeriodicidade || "Mensal");
+    const [cVencimento, setCVencimento] = useState(oProposta?.cVencimento ? dataExibir(oProposta.cVencimento) : "");
+    const [cLembrete, setCLembrete] = useState(
+        oProposta?.nLembreteDias === undefined || oProposta?.nLembreteDias === null ? "1" : String(oProposta.nLembreteDias)
+    );
     const [oErros, setOErros] = useState(oErrosVazios);
     const [cConfirmacao, setCConfirmacao] = useState("");
     const oCriar = useMutation({

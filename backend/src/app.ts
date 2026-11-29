@@ -2,6 +2,7 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import { erroTratar, rotaNaoEncontrada } from "./middlewares/erroMiddleware.js";
 import { oCategoriaRota } from "./routes/categoriaRoutes.js";
 import { oInvestimentoRota } from "./routes/investimentoRoutes.js";
+import { oLeituraRota } from "./routes/leituraRoutes.js";
 import { oPagamentoRota } from "./routes/pagamentoRoutes.js";
 import { oRendaRota } from "./routes/rendaRoutes.js";
 import { oSaldoRota } from "./routes/saldoRoutes.js";
@@ -33,6 +34,7 @@ export function aplicacaoCriar(): Express {
     oAplicacao.use(oRendaRota);
     oAplicacao.use(oTransacaoRota);
     oAplicacao.use(oInvestimentoRota);
+    oAplicacao.use(oLeituraRota);
     oAplicacao.use(rotaNaoEncontrada);
     oAplicacao.use(erroTratar);
 

@@ -63,6 +63,7 @@ O que está implementado:
 - Recorte 03, em [`../cursor/recortes/03-financas.md`](../cursor/recortes/03-financas.md): histórico, filtro, lançamento, comprovante, categorias e rendas. O saldo do início muda quando um lançamento é salvo, editado ou excluído.
 - Recorte 04, em [`../cursor/recortes/04-investimentos.md`](../cursor/recortes/04-investimentos.md): autorização simulada do Banco Central e da B3, carteira de exemplo e detalhe do ativo. Não é a posição real e não há recomendação.
 - Recorte 05, em [`../cursor/recortes/05-perfil.md`](../cursor/recortes/05-perfil.md): perfil com nome, e-mail e CPF mascarado, edição e saída. Sair limpa a sessão e o cache e volta ao login.
+- Recorte 11, em [`../cursor/recortes/11-leitura-foto.md`](../cursor/recortes/11-leitura-foto.md): a foto de um boleto ou PIX preenche a nova conta. A lista só muda depois de salvar.
 
 ---
 

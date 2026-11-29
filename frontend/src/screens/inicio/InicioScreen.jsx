@@ -3,6 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { AvatarUsuario } from "../../components/atoms/AvatarUsuario";
+import { BotaoPrimario } from "../../components/atoms/BotaoPrimario";
 import { BotaoTexto } from "../../components/atoms/BotaoTexto";
 import { EstadoCarregando } from "../../components/atoms/EstadoCarregando";
 import { EstadoErro } from "../../components/atoms/EstadoErro";
@@ -88,6 +89,9 @@ export function InicioScreen({ navigation }) {
                     <Text style={estilos.secaoTitulo}>Próximos pagamentos</Text>
                     <BotaoTexto cTitulo="Ver tudo" lDestaque aoPressionar={() => navigation.navigate("PagamentoListar")} />
                 </View>
+                <View style={estilos.leitura}>
+                    <BotaoPrimario cTitulo="LER BOLETO OU PIX" aoPressionar={() => navigation.navigate("PagamentoListar")} />
+                </View>
 
                 {oPagamentos.isPending ? <EstadoCarregando cTitulo="Carregando pagamentos" /> : null}
                 {oPagamentos.isError ? (
@@ -164,6 +168,9 @@ const estilos = StyleSheet.create({
         color: oCores.cTexto,
         fontSize: 18,
         fontWeight: "700"
+    },
+    leitura: {
+        marginBottom: 16
     },
     grafico: {
         marginTop: 10

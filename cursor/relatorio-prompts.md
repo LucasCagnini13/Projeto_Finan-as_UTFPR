@@ -319,3 +319,31 @@
 **Aceito:** o planejamento, sem código, até cada ADR proposta ser assinada.
 
 **Recusado:** implementar os cinco recortes no mesmo passo.
+
+---
+
+## 24
+
+**Enviado:** planejar a leitura de boleto ou PIX por foto e a criação de entrada, saída e conta a pagar por áudio, com um LLM gratuito via API.
+
+**Por quê:** a pessoa ainda digita esses dados. A leitura precisa propor o lançamento e não gravar sozinha.
+
+**Recebido:** ADR-008 em proposta, com Gemini Flash-Lite no backend. Recorte 11 é a foto. Recorte 12 é o som e só começa depois do 11. OpenRouter ficou de fora.
+
+**Aceito:** o planejamento, sem código, até a ADR-008 ser assinada.
+
+**Recusado:** gravar direto a partir do modelo e implementar os dois recortes no mesmo passo.
+
+---
+
+## 25
+
+**Enviado:** implementar a leitura assistida.
+
+**Por quê:** a ADR-008 foi assinada. A foto é o primeiro recorte. O som espera o aceite da foto.
+
+**Recebido:** `POST /leituras/imagem` devolve a proposta e não grava a conta. QR de PIX com valor e nome não chama o modelo. A lista de pagamentos ganhou o botão que abre a nova conta preenchida.
+
+**Aceito:** a conferência da rota: QR propõe a conta, imagem sem valor não cria registro, arquivo inválido recebe 400 e chave ausente recebe 503.
+
+**Recusado:** implementar o áudio no mesmo passo.

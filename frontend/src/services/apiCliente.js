@@ -86,7 +86,7 @@ export async function apiChamar(cCaminho, oOpcoes = {}) {
     return oJson;
 }
 
-export async function apiArquivoEnviar(cCaminho, oDados) {
+export async function apiArquivoEnviar(cCaminho, oDados, cMetodo = "PATCH") {
     const oCabecalhos = {};
 
     if (cTokenSessao) {
@@ -97,7 +97,7 @@ export async function apiArquivoEnviar(cCaminho, oDados) {
 
     try {
         oResposta = await fetch(`${cApiUrl}${cCaminho}`, {
-            method: "PATCH",
+            method: cMetodo,
             headers: oCabecalhos,
             body: oDados
         });
