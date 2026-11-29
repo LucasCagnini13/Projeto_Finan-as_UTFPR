@@ -34,12 +34,15 @@ export function LancamentoCriarScreen({ navigation, route }) {
         queryFn: () => transacaoBuscar(nUsuarioId, nLancamentoId),
         enabled: lEdicao && nUsuarioId !== undefined && nUsuarioId !== null
     });
-    const [cDescricao, setCDescricao] = useState("");
-    const [cValor, setCValor] = useState("");
-    const [cData, setCData] = useState("");
-    const [cLocal, setCLocal] = useState("");
-    const [nCategoriaId, setNCategoriaId] = useState(null);
-    const [lEntrada, setLEntrada] = useState(route.params?.lEntrada !== false);
+    const oProposta = lEdicao ? null : route.params?.oProposta;
+    const [cDescricao, setCDescricao] = useState(oProposta?.cDescricao || "");
+    const [cValor, setCValor] = useState(oProposta?.nValor ? valorMascaraDeNumero(oProposta.nValor) : "");
+    const [cData, setCData] = useState(oProposta?.cData ? dataExibir(oProposta.cData) : "");
+    const [cLocal, setCLocal] = useState(oProposta?.cLocal || "");
+    const [nCategoriaId, setNCategoriaId] = useState(oProposta?.nCategoriaId || null);
+    const [lEntrada, setLEntrada] = useState(
+        oProposta?.cAcao === "saida" ? false : oProposta?.cAcao === "entrada" ? true : route.params?.lEntrada !== false
+    );
     const [oErros, setOErros] = useState(oErrosVazios);
     const [lFormularioPronto, setLFormularioPronto] = useState(!lEdicao);
 

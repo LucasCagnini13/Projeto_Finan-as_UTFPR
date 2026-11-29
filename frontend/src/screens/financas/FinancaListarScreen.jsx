@@ -6,6 +6,7 @@ import { BotaoPrimario } from "../../components/atoms/BotaoPrimario";
 import { EstadoCarregando } from "../../components/atoms/EstadoCarregando";
 import { EstadoErro } from "../../components/atoms/EstadoErro";
 import { EstadoVazio } from "../../components/atoms/EstadoVazio";
+import { BotaoGravacao } from "../../components/organisms/BotaoGravacao";
 import { FiltroMovimentacao } from "../../components/organisms/FiltroMovimentacao";
 import { TransacaoLista } from "../../components/organisms/TransacaoLista";
 import { categoriaListar } from "../../services/categoriaService";
@@ -137,6 +138,7 @@ export function FinancaListarScreen({ navigation }) {
             ) : null}
             </ScrollView>
             <View style={estilos.acao}>
+                <BotaoGravacao navigation={navigation} />
                 <BotaoPrimario cTitulo="NOVO LANÇAMENTO" aoPressionar={() => navigation.navigate("LancamentoCriar", { lEntrada: true })} />
             </View>
             {oFiltro.lModalAberto ? (
@@ -245,6 +247,7 @@ const estilos = StyleSheet.create({
         fontWeight: "700"
     },
     acao: {
+        gap: 12,
         padding: 20
     }
 });

@@ -43,3 +43,24 @@ export function leituraImagem(oRequisicao: Request, oResposta: Response, proximo
         return leituraFormatar(oProposta);
     });
 }
+
+export function leituraAudio(oRequisicao: Request, oResposta: Response, proximo: NextFunction) {
+    return respostaEnviar(oResposta, proximo, 200, async () => {
+        const oSessao = sessaoLer(oRequisicao);
+        const oArquivo = oRequisicao.file;
+
+        if (!oArquivo) {
+            throw new ErroAplicacao(400, "Informe o áudio.", "cArquivo");
+        }
+
+        const oCorpo = oRequisicao.body as { nDuracao?: unknown } | undefined;
+        const nDuracao = Number(oCorpo?.nDuracao);
+        const oProposta = await oLeituraServico.leituraAudio(oSessao.nId, {
+            oBuffer: oArquivo.buffer,
+            cTipo: oArquivo.mimetype,
+            nTamanho: oArquivo.size
+        }, nDuracao);
+
+        return leituraFormatar(oProposta);
+    });
+}

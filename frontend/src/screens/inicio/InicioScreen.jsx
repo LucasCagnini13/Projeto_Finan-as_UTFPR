@@ -3,11 +3,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { AvatarUsuario } from "../../components/atoms/AvatarUsuario";
-import { BotaoPrimario } from "../../components/atoms/BotaoPrimario";
 import { BotaoTexto } from "../../components/atoms/BotaoTexto";
+import { BotaoLeitura } from "../../components/molecules/BotaoLeitura";
 import { EstadoCarregando } from "../../components/atoms/EstadoCarregando";
 import { EstadoErro } from "../../components/atoms/EstadoErro";
 import { EstadoVazio } from "../../components/atoms/EstadoVazio";
+import { BotaoGravacao } from "../../components/organisms/BotaoGravacao";
 import { GraficoCategoria } from "../../components/organisms/GraficoCategoria";
 import { PagamentoLista } from "../../components/organisms/PagamentoLista";
 import { ResumoEntradaSaida } from "../../components/organisms/ResumoEntradaSaida";
@@ -90,7 +91,12 @@ export function InicioScreen({ navigation }) {
                     <BotaoTexto cTitulo="Ver tudo" lDestaque aoPressionar={() => navigation.navigate("PagamentoListar")} />
                 </View>
                 <View style={estilos.leitura}>
-                    <BotaoPrimario cTitulo="LER BOLETO OU PIX" aoPressionar={() => navigation.navigate("PagamentoListar")} />
+                    <BotaoLeitura
+                        cIcone="scan-outline"
+                        cTitulo="Boleto ou PIX"
+                        aoPressionar={() => navigation.navigate("PagamentoListar")}
+                    />
+                    <BotaoGravacao lLinha navigation={navigation} />
                 </View>
 
                 {oPagamentos.isPending ? <EstadoCarregando cTitulo="Carregando pagamentos" /> : null}
@@ -170,6 +176,8 @@ const estilos = StyleSheet.create({
         fontWeight: "700"
     },
     leitura: {
+        flexDirection: "row",
+        gap: 12,
         marginBottom: 16
     },
     grafico: {

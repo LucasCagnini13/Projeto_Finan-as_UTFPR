@@ -8,7 +8,8 @@ const qrDecodificar = createRequire(import.meta.url)("jsqr") as (
     nAltura: number,
     oOpcoes?: { inversionAttempts?: "attemptBoth" }
 ) => { data: string } | null;
-import { dataIsoDeTexto } from "./dataIso.js";
+import { oCategoriaServico } from "./CategoriaServico.js";
+import { dataHojeIso, dataIsoDeTexto } from "./dataIso.js";
 import { ErroAplicacao } from "./ErroAplicacao.js";
 
 const nImagemMaximo = 2 * 1024 * 1024;
@@ -22,10 +23,13 @@ export type OLeituraArquivo = {
 };
 
 export type OLeituraProposta = {
-    cAcao: "pagamento" | "nenhuma";
+    cAcao: "pagamento" | "entrada" | "saida" | "nenhuma";
     cDescricao: string;
     nValor: number;
+    cData: string;
     cVencimento: string;
+    cLocal: string;
+    nCategoriaId: number | null;
     cPeriodicidade: string;
     nLembreteDias: number;
     cMensagem: string;
@@ -42,7 +46,10 @@ function propostaVazia(cMensagem: string): OLeituraProposta {
         cAcao: "nenhuma",
         cDescricao: "",
         nValor: 0,
+        cData: "",
         cVencimento: "",
+        cLocal: "",
+        nCategoriaId: null,
         cPeriodicidade: "Mensal",
         nLembreteDias: 1,
         cMensagem
@@ -54,7 +61,10 @@ function propostaPagamento(cDescricao: string, nValor: number, cVencimento: stri
         cAcao: "pagamento",
         cDescricao,
         nValor,
+        cData: "",
         cVencimento,
+        cLocal: "",
+        nCategoriaId: null,
         cPeriodicidade,
         nLembreteDias,
         cMensagem: "Confira os dados antes de salvar."
@@ -254,6 +264,106 @@ function jsonExtrair(cTexto: string): unknown {
     }
 }
 
+const mTiposAudio = new Set([
+    "audio/webm",
+    "audio/wav",
+    "audio/x-wav",
+    "audio/wave",
+    "audio/mpeg",
+    "audio/mp3",
+    "audio/mp4",
+    "audio/m4a",
+    "audio/x-m4a",
+    "audio/aac",
+    "audio/ogg"
+]);
+
+function audioTipoValidar(oArquivo: OLeituraArquivo, nDuracao: number): string {
+    if (!oArquivo.oBuffer.length) {
+        throw new ErroAplicacao(400, "Informe o áudio.", "cArquivo");
+    }
+
+    if (!Number.isFinite(nDuracao) || nDuracao <= 0) {
+        throw new ErroAplicacao(400, "Não foi possível medir o áudio.", "nDuracao");
+    }
+
+    if (nDuracao > 30) {
+        throw new ErroAplicacao(400, "O áudio deve ter no máximo 30 segundos.", "nDuracao");
+    }
+
+    const cTipo = oArquivo.cTipo.split(";")[0].trim().toLowerCase();
+
+    if (!mTiposAudio.has(cTipo)) {
+        throw new ErroAplicacao(400, "Envie um áudio gravado no aplicativo.", "cArquivo");
+    }
+
+    return cTipo;
+}
+
+function categoriaIdPorNome(mCategorias: { nId: number; cNome: string }[], cNome: string): number | null {
+    const cBusca = cNome.trim().toLowerCase();
+
+    if (!cBusca) {
+        return null;
+    }
+
+    const oCategoria = mCategorias.find((oItem) => oItem.cNome.trim().toLowerCase() === cBusca);
+    return oCategoria ? oCategoria.nId : null;
+}
+
+function propostaDeAudio(oJson: unknown, mCategorias: { nId: number; cNome: string }[]): OLeituraProposta {
+    if (!oJson || typeof oJson !== "object") {
+        throw new ErroAplicacao(400, "A leitura não veio em um formato utilizável.");
+    }
+
+    const oCorpo = oJson as Record<string, unknown>;
+    const cAcao = typeof oCorpo.cAcao === "string" ? oCorpo.cAcao.trim().toLowerCase() : "";
+
+    if (cAcao !== "entrada" && cAcao !== "saida" && cAcao !== "pagamento" && cAcao !== "nenhuma") {
+        throw new ErroAplicacao(400, "A leitura não veio em um formato utilizável.");
+    }
+
+    if (cAcao === "nenhuma") {
+        return propostaVazia("Não foi possível entender o áudio.");
+    }
+
+    const cDescricaoBruta = typeof oCorpo.cDescricao === "string" ? oCorpo.cDescricao.trim().slice(0, nDescricaoMaximo) : "";
+    const nValor = Math.round(numeroLer(oCorpo.nValor) * 100) / 100;
+    const cLocal = typeof oCorpo.cLocal === "string" ? oCorpo.cLocal.trim().slice(0, nDescricaoMaximo) : "";
+    const cCategoria = typeof oCorpo.cCategoria === "string" ? oCorpo.cCategoria : "";
+    const nCategoriaId = categoriaIdPorNome(mCategorias, cCategoria);
+
+    if (!Number.isFinite(nValor) || nValor <= 0 || nValor > 9999999999.99) {
+        return propostaVazia("Não foi possível entender o áudio.");
+    }
+
+    if (cAcao === "pagamento") {
+        const cVencimento = dataIsoDeTexto(typeof oCorpo.cVencimento === "string" ? oCorpo.cVencimento : "");
+        const cPeriodicidadeBruta = typeof oCorpo.cPeriodicidade === "string" ? oCorpo.cPeriodicidade.trim() : "";
+        const cPeriodicidade = mPeriodicidades.includes(cPeriodicidadeBruta) ? cPeriodicidadeBruta : "Mensal";
+        const nLembreteBruto = numeroLer(oCorpo.nLembreteDias);
+        const nLembreteDias = Number.isInteger(nLembreteBruto) && nLembreteBruto >= 0 && nLembreteBruto <= 60 ? nLembreteBruto : 1;
+        const oProposta = propostaPagamento(cDescricaoBruta || "Conta a pagar", nValor, cVencimento, cPeriodicidade, nLembreteDias);
+        oProposta.cLocal = cLocal;
+        return oProposta;
+    }
+
+    const cData = dataIsoDeTexto(typeof oCorpo.cData === "string" ? oCorpo.cData : "") || dataHojeIso();
+
+    return {
+        cAcao,
+        cDescricao: cDescricaoBruta || "Lançamento falado",
+        nValor,
+        cData,
+        cVencimento: "",
+        cLocal,
+        nCategoriaId,
+        cPeriodicidade: "Mensal",
+        nLembreteDias: 1,
+        cMensagem: "Confira os dados antes de salvar."
+    };
+}
+
 class LeituraServico {
     static oInstancia: LeituraServico | null = null;
 
@@ -277,14 +387,57 @@ class LeituraServico {
         return this.modeloConsultar(oArquivo.oBuffer, cTipo);
     }
 
-    private async modeloConsultar(oBuffer: Buffer, cTipo: "image/jpeg" | "image/png"): Promise<OLeituraProposta> {
-        const cChave = process.env.GEMINI_API_KEY || "";
-        const cModelo = process.env.GEMINI_MODELO || "gemini-3.5-flash-lite";
+    async leituraAudio(nUsuarioId: number, oArquivo: OLeituraArquivo, nDuracao: number): Promise<OLeituraProposta> {
+        const cTipo = audioTipoValidar(oArquivo, nDuracao);
+        const mCategorias = await oCategoriaServico.categoriaListar(nUsuarioId);
+        const cNomes = mCategorias.map((oCategoria) => oCategoria.cNome).join(", ") || "nenhuma";
+        const cInstrucao = [
+            "Você ouve um pedido curto em português para lançar finanças.",
+            "Responda somente JSON, sem texto fora dele.",
+            "cAcao é entrada quando a pessoa recebeu dinheiro.",
+            "cAcao é saida quando a pessoa pagou ou gastou.",
+            "cAcao é pagamento quando a pessoa tem uma conta a pagar no futuro.",
+            "cAcao é nenhuma quando não houver uma única ação com valor.",
+            "Não faça duas ações e não converse.",
+            "cDescricao é o assunto, curto.",
+            "nValor é um número com ponto decimal. Use 0 se não houver valor.",
+            `Hoje é ${dataHojeIso()}. cData é AAAA-MM-DD do fato. Se disser hoje, use essa data.`,
+            "cVencimento é AAAA-MM-DD só quando cAcao for pagamento. Nos outros casos, deixe vazio.",
+            "cLocal é o lugar dito, ou vazio.",
+            `cCategoria é um destes nomes, ou vazio: ${cNomes}.`,
+            "cPeriodicidade é Mensal quando não disser. nLembreteDias é 1 quando não disser.",
+            "Não invente valor."
+        ].join(" ");
+        const cTexto = await this.modeloTexto(
+            cInstrucao,
+            oArquivo.oBuffer,
+            cTipo,
+            "Não foi possível ouvir o áudio. Tente de novo.",
+            {
+                type: "OBJECT",
+                properties: {
+                    cAcao: { type: "STRING" },
+                    cDescricao: { type: "STRING" },
+                    nValor: { type: "NUMBER" },
+                    cData: { type: "STRING" },
+                    cVencimento: { type: "STRING" },
+                    cLocal: { type: "STRING" },
+                    cCategoria: { type: "STRING" },
+                    cPeriodicidade: { type: "STRING" },
+                    nLembreteDias: { type: "NUMBER" }
+                },
+                required: ["cAcao", "nValor"]
+            }
+        );
 
-        if (!cChave.trim()) {
-            throw new ErroAplicacao(503, "A leitura de imagem não está configurada.");
+        if (!cTexto.trim()) {
+            return propostaVazia("Não foi possível entender o áudio.");
         }
 
+        return propostaDeAudio(jsonExtrair(cTexto), mCategorias);
+    }
+
+    private async modeloConsultar(oBuffer: Buffer, cTipo: "image/jpeg" | "image/png"): Promise<OLeituraProposta> {
         const cInstrucao = [
             "Você lê um boleto ou um comprovante PIX brasileiro.",
             "Responda somente JSON, sem texto fora dele.",
@@ -296,6 +449,22 @@ class LeituraServico {
             "nLembreteDias é 1 quando a folha não disser os dias.",
             "Não invente valor, nome ou data. Não use entrada nem saida."
         ].join(" ");
+        const cTexto = await this.modeloTexto(cInstrucao, oBuffer, cTipo, "Não foi possível ler a imagem. Tente de novo.");
+
+        if (!cTexto.trim()) {
+            return propostaVazia("Não foi possível ler o valor nessa imagem.");
+        }
+
+        return propostaDeModelo(jsonExtrair(cTexto));
+    }
+
+    private async modeloTexto(cInstrucao: string, oBuffer: Buffer, cTipo: string, cFalha: string, oSchema?: object): Promise<string> {
+        const cChave = process.env.GEMINI_API_KEY || "";
+        const cModelo = process.env.GEMINI_MODELO || "gemini-3.5-flash-lite";
+
+        if (!cChave.trim()) {
+            throw new ErroAplicacao(503, "A leitura não está configurada.");
+        }
 
         let oResposta: Response;
 
@@ -316,13 +485,14 @@ class LeituraServico {
                     }],
                     generationConfig: {
                         temperature: 0,
-                        responseMimeType: "application/json"
+                        responseMimeType: "application/json",
+                        ...(oSchema ? { responseSchema: oSchema } : {})
                     }
                 }),
-                signal: AbortSignal.timeout(20000)
+                signal: AbortSignal.timeout(30000)
             });
         } catch {
-            throw new ErroAplicacao(502, "Não foi possível ler a imagem. Tente de novo.");
+            throw new ErroAplicacao(502, cFalha);
         }
 
         if (oResposta.status === 429) {
@@ -330,20 +500,14 @@ class LeituraServico {
         }
 
         if (!oResposta.ok) {
-            console.error(`leitura imagem recusada: ${oResposta.status}`);
-            throw new ErroAplicacao(502, "Não foi possível ler a imagem. Tente de novo.");
+            console.error(`leitura recusada: ${oResposta.status}`);
+            throw new ErroAplicacao(502, cFalha);
         }
 
         const oCorpo = await oResposta.json() as {
             candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
         };
-        const cTexto = oCorpo.candidates?.[0]?.content?.parts?.map((oParte) => oParte.text || "").join("") || "";
-
-        if (!cTexto.trim()) {
-            return propostaVazia("Não foi possível ler o valor nessa imagem.");
-        }
-
-        return propostaDeModelo(jsonExtrair(cTexto));
+        return oCorpo.candidates?.[0]?.content?.parts?.map((oParte) => oParte.text || "").join("") || "";
     }
 }
 

@@ -4,6 +4,8 @@ import * as ImagePicker from "expo-image-picker";
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { BotaoPrimario } from "../../components/atoms/BotaoPrimario";
+import { BotaoLeitura } from "../../components/molecules/BotaoLeitura";
+import { BotaoGravacao } from "../../components/organisms/BotaoGravacao";
 import { EstadoCarregando } from "../../components/atoms/EstadoCarregando";
 import { EstadoErro } from "../../components/atoms/EstadoErro";
 import { EstadoVazio } from "../../components/atoms/EstadoVazio";
@@ -72,8 +74,14 @@ export function PagamentoListarScreen({ navigation }) {
             <Text style={estilos.titulo}>Pagamentos</Text>
             <Text style={estilos.descricao}>Contas em aberto. Toque em uma para ver o vencimento ou marcar como paga. A leitura da foto preenche a conta e só grava quando você salva.</Text>
             <View style={estilos.acao}>
-                <View style={estilos.espaco}>
-                    <BotaoPrimario cTitulo="LER BOLETO OU PIX" lCarregando={lLendo} aoPressionar={fotoEscolher} />
+                <View style={estilos.par}>
+                    <BotaoLeitura
+                        cIcone="scan-outline"
+                        cTitulo="Boleto ou PIX"
+                        lCarregando={lLendo}
+                        aoPressionar={fotoEscolher}
+                    />
+                    <BotaoGravacao lLinha navigation={navigation} />
                 </View>
                 <BotaoPrimario cTitulo="CADASTRAR CONTA" lDesabilitado={lLendo} aoPressionar={() => navigation.navigate("PagamentoCriar")} />
             </View>
@@ -134,8 +142,10 @@ const estilos = StyleSheet.create({
         marginBottom: 32,
         marginTop: 4
     },
-    espaco: {
-        marginBottom: 12
+    par: {
+        flexDirection: "row",
+        gap: 12,
+        marginBottom: 16
     },
     aviso: {
         color: oCores.cTextoSuave,

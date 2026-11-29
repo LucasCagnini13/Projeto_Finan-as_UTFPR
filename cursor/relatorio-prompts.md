@@ -347,3 +347,17 @@
 **Aceito:** a conferência da rota: QR propõe a conta, imagem sem valor não cria registro, arquivo inválido recebe 400 e chave ausente recebe 503.
 
 **Recusado:** implementar o áudio no mesmo passo.
+
+---
+
+## 26
+
+**Enviado:** gravar o que já estava pronto e implementar o próximo passo, a leitura por som.
+
+**Por quê:** a foto já cumpria o recorte 11. A voz ainda não existia no aplicativo.
+
+**Recebido:** commit da leitura da foto. O botão Falar grava até 30 segundos e abre entrada, saída ou conta preenchida. A conferência da rota ouviu as três frases e não gravou lançamento nem conta.
+
+**Aceito:** o áudio só propõe. O salvar continua no formulário que já existia.
+
+**Recusado:** conversa livre e mais de uma ação no mesmo áudio.
