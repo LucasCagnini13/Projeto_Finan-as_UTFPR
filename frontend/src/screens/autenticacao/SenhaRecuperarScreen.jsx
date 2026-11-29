@@ -13,7 +13,7 @@ export function SenhaRecuperarScreen({ navigation }) {
     const [cEmail, setCEmail] = useState("");
     const [cErroEmail, setCErroEmail] = useState("");
     const [lCarregando, setLCarregando] = useState(false);
-    const [cToken, setCToken] = useState("");
+    const [lEnviado, setLEnviado] = useState(false);
     const [cEmailEnviado, setCEmailEnviado] = useState("");
 
     async function usuarioRecuperar() {
@@ -30,12 +30,12 @@ export function SenhaRecuperarScreen({ navigation }) {
 
         if (!oResultado.lSucesso) {
             setCErroEmail(oResultado.cMensagem);
-            setCToken("");
+            setLEnviado(false);
             return;
         }
 
         setCErroEmail("");
-        setCToken(oResultado.cToken);
+        setLEnviado(true);
         setCEmailEnviado(oResultado.cEmail);
     }
 
@@ -58,20 +58,19 @@ export function SenhaRecuperarScreen({ navigation }) {
                 aoAlterar={(cValor) => {
                     setCEmail(cValor);
                     setCErroEmail("");
-                    setCToken("");
+                    setLEnviado(false);
                 }}
             />
             <BotaoPrimario cTitulo="ENVIAR" lCarregando={lCarregando} aoPressionar={usuarioRecuperar} />
-            {cToken ? (
+            {lEnviado ? (
                 <View style={estilos.aviso}>
-                    <Text style={estilos.avisoTexto}>Enviamos um link de redefinição para {cEmailEnviado}.</Text>
+                    <Text style={estilos.avisoTexto}>Enviamos o código para {cEmailEnviado}. Cole esse código na tela de nova senha.</Text>
                     <View style={estilos.link}>
                         <BotaoTexto
-                            cTitulo="Abrir link de redefinição"
+                            cTitulo="Já tenho o código"
                             lDestaque
                             aoPressionar={() =>
                                 navigation.navigate("SenhaRedefinir", {
-                                    cToken,
                                     cEmail: cEmailEnviado
                                 })
                             }

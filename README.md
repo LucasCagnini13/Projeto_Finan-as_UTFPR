@@ -38,7 +38,7 @@ O código precisa ser previsível para a equipe e para a IA: nomes, pastas e res
 | Frontend | React Native |
 | Arquitetura de interface | Atomic Design |
 | Estado da interface | Redux |
-| Backend | Node.js + Express |
+| Backend | TypeScript + Node.js + Express |
 | Acesso a dados | Prisma |
 | Organização da API | MVC |
 | Instâncias compartilhadas | Singleton |
@@ -191,7 +191,7 @@ Não comece pelo código. Não peça o aplicativo inteiro. Não desenhe tela sem
 
 ## Como começar
 
-A API ainda não tem código. O aplicativo sobe com os dados em memória. Precisa de Node.js no computador e do app **Expo Go** no celular.
+A API persiste a carteira e o aplicativo consome essas rotas. Precisa de Node.js no computador, do PostgreSQL, do Redis e do app **Expo Go** no celular. Suba a API antes do aplicativo. O passo a passo está em [`backend/README.md`](./backend/README.md) e em [`frontend/README.md`](./frontend/README.md).
 
 ```bash
 cd frontend
@@ -206,6 +206,7 @@ npx expo start
 ```bash
 npx expo start --localhost
 adb reverse tcp:8081 tcp:8081
+adb reverse tcp:3000 tcp:3000
 ```
 
 Depois abra o projeto no Expo Go. O `adb` vem com o Android SDK Platform-Tools.
@@ -217,15 +218,6 @@ Depois abra o projeto no Expo Go. O `adb` vem com o Android SDK Platform-Tools.
 - nome na saudação: Professor Convidado
 
 O que cada tela faz está em [`frontend/README.md`](./frontend/README.md).
-
-Quando a API for criada:
-
-```bash
-cd backend
-npm install
-npx prisma migrate dev
-npm run dev
-```
 
 Variáveis de ambiente ficam em `.env` (não versionado). Use `.env.example` só com nomes, nunca com senha ou token.
 

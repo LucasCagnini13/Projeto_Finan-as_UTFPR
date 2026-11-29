@@ -7,7 +7,7 @@ import { BotaoTexto } from "../../components/atoms/BotaoTexto";
 import { EstadoCarregando } from "../../components/atoms/EstadoCarregando";
 import { EstadoErro } from "../../components/atoms/EstadoErro";
 import { saldoChaveObter, transacaoChaveBuscar, transacaoChaveListar } from "../../services/chavesConsulta";
-import { dataExibir, transacaoBuscar, transacaoComprovanteAnexar, transacaoExcluir } from "../../services/transacaoService";
+import { dataExibir, transacaoBuscar, transacaoComprovanteAnexar, transacaoComprovanteBaixar, transacaoExcluir } from "../../services/transacaoService";
 import { valorFormatar } from "../../services/valorFormatar";
 import { sessaoUsuarioObter } from "../../store/sessaoSlice";
 import { oCores } from "../../theme/cores";
@@ -26,6 +26,7 @@ export function LancamentoDetalheScreen({ navigation, route }) {
         await oConsultaCliente.invalidateQueries({ queryKey: transacaoChaveListar(nUsuarioId) });
         await oConsultaCliente.invalidateQueries({ queryKey: saldoChaveObter(nUsuarioId) });
         await oConsultaCliente.invalidateQueries({ queryKey: transacaoChaveBuscar(nUsuarioId, nLancamentoId) });
+        await oConsultaCliente.invalidateQueries({ queryKey: ["transacao", "comprovante", nUsuarioId, nLancamentoId] });
     }
 
     const oExcluir = useMutation({
@@ -36,8 +37,13 @@ export function LancamentoDetalheScreen({ navigation, route }) {
         }
     });
     const oAnexar = useMutation({
-        mutationFn: (cComprovanteUri) => transacaoComprovanteAnexar(nUsuarioId, nLancamentoId, cComprovanteUri),
+        mutationFn: (oAsset) => transacaoComprovanteAnexar(nUsuarioId, nLancamentoId, oAsset),
         onSuccess: consultasInvalidar
+    });
+    const oFoto = useQuery({
+        queryKey: ["transacao", "comprovante", nUsuarioId, nLancamentoId],
+        queryFn: () => transacaoComprovanteBaixar(nLancamentoId),
+        enabled: Boolean(oLancamento.data?.lTemComprovante)
     });
 
     async function comprovanteAnexar() {
@@ -54,7 +60,7 @@ export function LancamentoDetalheScreen({ navigation, route }) {
         });
 
         if (!oResultado.canceled && oResultado.assets?.[0]?.uri) {
-            oAnexar.mutate(oResultado.assets[0].uri);
+            oAnexar.mutate(oResultado.assets[0]);
         }
     }
 
@@ -98,11 +104,20 @@ export function LancamentoDetalheScreen({ navigation, route }) {
                     {oLancamento.data.lSomenteExibicao ? (
                         <Text style={estilos.linha}>Este valor alto só testa a lista. Ele não entra nos R$ 3.250,00.</Text>
                     ) : null}
-                    {oLancamento.data.cComprovanteUri ? (
-                        <Image source={{ uri: oLancamento.data.cComprovanteUri }} style={estilos.foto} />
-                    ) : (
+                    {oLancamento.data.lTemComprovante && oFoto.isPending ? <EstadoCarregando cTitulo="Carregando comprovante" /> : null}
+                    {oLancamento.data.lTemComprovante && oFoto.isError ? (
+                        <EstadoErro
+                            cTitulo="Não foi possível abrir o comprovante"
+                            cDescricao={oFoto.error?.message}
+                            aoTentarNovamente={oFoto.refetch}
+                        />
+                    ) : null}
+                    {oFoto.data ? (
+                        <Image source={{ uri: oFoto.data }} style={estilos.foto} />
+                    ) : null}
+                    {!oLancamento.data.lTemComprovante ? (
                         <Text style={estilos.linha}>Nenhum comprovante anexado</Text>
-                    )}
+                    ) : null}
                     {oExcluir.isError || oAnexar.isError ? (
                         <Text style={estilos.erro}>{(oExcluir.error || oAnexar.error)?.message}</Text>
                     ) : null}

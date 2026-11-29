@@ -305,3 +305,17 @@
 **Aceito:** o mesmo fluxo de pagamento, com a página identificada e o scroll da tela.
 
 **Recusado:** embutir as contas no meio do histórico de lançamentos.
+
+---
+
+## 23
+
+**Enviado:** planejar o que ainda falta de RF06, RF13, RF14, RF19, RF22, RF25, RF26 e RF27.
+
+**Por quê:** a recuperação não envia e-mail, o comprovante é URI local, o filtro roda no celular, o lembrete não avisa e a carteira não é a da instituição.
+
+**Recebido:** recortes 06 a 10 e ADR-004 a ADR-007, todas em proposta. O filtro na API não ganhou ADR. Integração real com Banco Central e B3 ficou de fora.
+
+**Aceito:** o planejamento, sem código, até cada ADR proposta ser assinada.
+
+**Recusado:** implementar os cinco recortes no mesmo passo.

@@ -8,7 +8,7 @@ Antes de criar tela, componente ou action, leia [`../cursor/AGENTS.md`](../curso
 
 ## Como rodar
 
-Precisa de Node.js no computador e do app **Expo Go** no celular. Não há API neste momento: os dados ficam em memória.
+Precisa de Node.js no computador, do app **Expo Go** no celular e da API em `http://localhost:3000`. A base fica em `EXPO_PUBLIC_API_URL` (`frontend/.env`, exemplo em `.env.example`).
 
 Na pasta `frontend/`:
 
@@ -19,7 +19,7 @@ npx expo start
 
 ### Pela rede (Wi-Fi)
 
-Computador e celular na mesma rede. Escaneie o QR code do terminal com o Expo Go.
+Computador e celular na mesma rede. Escaneie o QR code do terminal com o Expo Go. No celular, o aplicativo usa o mesmo endereço do computador que o Expo já mostra, na porta 3000. O Windows precisa deixar essa porta entrar.
 
 ### Pelo cabo USB (Android)
 
@@ -36,7 +36,13 @@ npx expo start --localhost
 adb reverse tcp:8081 tcp:8081
 ```
 
-4. Abra o projeto no Expo Go. O celular fala com o computador pelo cabo, sem depender do Wi-Fi.
+4. No mesmo terminal do cabo, encaminhe também a API:
+
+```bash
+adb reverse tcp:3000 tcp:3000
+```
+
+5. Abra o projeto no Expo Go. O celular fala com o computador pelo cabo, sem depender do Wi-Fi. No Wi-Fi, troque `EXPO_PUBLIC_API_URL` pelo IP do computador, por exemplo `http://192.168.0.10:3000`.
 
 O `adb` vem com o Android SDK Platform-Tools.
 
@@ -44,7 +50,7 @@ O Expo também abre o aplicativo no navegador (`w` no terminal) ou no emulador.
 
 ### Login padrão
 
-A conta existe só no mock em memória. A tela de login já abre com os campos preenchidos.
+A conta vem do seed da API. A tela de login já abre com os campos preenchidos.
 
 - e-mail: `professor@email.com`
 - senha: `123456`
@@ -67,7 +73,7 @@ O que está implementado:
 | Framework | React Native |
 | Arquitetura de UI | Atomic Design |
 | Estado de interface | Redux para sessão, filtros e modais |
-| Dados financeiros | TanStack Query, com mock enquanto não há API |
+| Dados financeiros | TanStack Query, lendo a API |
 | Comunicação com API | services HTTP |
 | Nomenclatura | Hungarian + `entidadeAcao` |
 
@@ -88,7 +94,7 @@ frontend/
     ├── navigation/         # guarda, pilha de autenticação e abas
     ├── screens/            # páginas que o usuário navega
     ├── store/              # store, slices e selectors do Redux
-    ├── services/           # chamadas para o backend, ou mock neste recorte
+    ├── services/           # chamadas para a API
     └── theme/              # cores da interface
 ```
 

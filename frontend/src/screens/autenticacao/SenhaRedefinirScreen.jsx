@@ -9,23 +9,24 @@ import { usuarioSenhaRedefinir } from "../../services/usuarioService";
 import { oCores } from "../../theme/cores";
 
 export function SenhaRedefinirScreen({ navigation, route }) {
-    const cToken = route.params?.cToken || "";
     const cEmail = route.params?.cEmail || "";
+    const [cToken, setCToken] = useState(route.params?.cToken || "");
     const [cSenha, setCSenha] = useState("");
     const [lSenhaVisivel, setLSenhaVisivel] = useState(false);
     const [lCarregando, setLCarregando] = useState(false);
     const [cErroSenha, setCErroSenha] = useState("");
-    const [cErro, setCErro] = useState(cToken ? "" : "O link de redefinição não é válido.");
+    const [cErroToken, setCErroToken] = useState("");
+    const [cErro, setCErro] = useState("");
 
     async function usuarioRedefinir() {
-        if (!cToken) {
-            setCErro("O link de redefinição não é válido.");
+        if (!cToken.trim()) {
+            setCErroToken("Cole o código recebido por e-mail.");
             return;
         }
 
         setLCarregando(true);
 
-        const oResultado = await usuarioSenhaRedefinir(cToken, cSenha);
+        const oResultado = await usuarioSenhaRedefinir(cToken.trim(), cSenha);
 
         setLCarregando(false);
 
@@ -59,13 +60,23 @@ export function SenhaRedefinirScreen({ navigation, route }) {
             </View>
             {cErro ? <Text style={estilos.erroGeral}>{cErro}</Text> : null}
             <CampoFormulario
+                cRotulo="Código"
+                cPlaceholder="Cole o código do e-mail"
+                cValor={cToken}
+                cErro={cErroToken}
+                aoAlterar={(cValor) => {
+                    setCToken(cValor);
+                    setCErroToken("");
+                    setCErro("");
+                }}
+            />
+            <CampoFormulario
                 cRotulo="Nova senha"
                 cPlaceholder="Digite sua senha"
                 cValor={cSenha}
                 cErro={cErroSenha}
                 lSenha
                 lSenhaVisivel={lSenhaVisivel}
-                lDesabilitado={!cToken}
                 aoAlternarSenha={() => setLSenhaVisivel((lAtual) => !lAtual)}
                 aoAlterar={(cValor) => {
                     setCSenha(cValor);
@@ -75,7 +86,6 @@ export function SenhaRedefinirScreen({ navigation, route }) {
             <BotaoPrimario
                 cTitulo="SALVAR"
                 lCarregando={lCarregando}
-                lDesabilitado={!cToken}
                 aoPressionar={usuarioRedefinir}
             />
         </TelaAutenticacaoTemplate>

@@ -5,7 +5,7 @@ import { BotaoPrimario } from "../../components/atoms/BotaoPrimario";
 import { EstadoCarregando } from "../../components/atoms/EstadoCarregando";
 import { EstadoErro } from "../../components/atoms/EstadoErro";
 import { pagamentoChaveBuscar, pagamentoChaveListar, saldoChaveObter, transacaoChaveListar } from "../../services/chavesConsulta";
-import { pagamentoBuscar, pagamentoQuitar } from "../../services/pagamentoService";
+import { pagamentoBuscar, pagamentoLembreteCancelar, pagamentoQuitar } from "../../services/pagamentoService";
 import { dataVencimentoExibir } from "../../services/transacaoService";
 import { valorFormatar } from "../../services/valorFormatar";
 import { sessaoUsuarioObter } from "../../store/sessaoSlice";
@@ -23,6 +23,7 @@ export function PagamentoDetalheScreen({ route }) {
     const oQuitar = useMutation({
         mutationFn: () => pagamentoQuitar(nUsuarioId, nPagamentoId),
         onSuccess: async () => {
+            await pagamentoLembreteCancelar(nPagamentoId);
             await oConsultaCliente.invalidateQueries({ queryKey: saldoChaveObter(nUsuarioId) });
             await oConsultaCliente.invalidateQueries({ queryKey: pagamentoChaveListar(nUsuarioId) });
             await oConsultaCliente.invalidateQueries({ queryKey: transacaoChaveListar(nUsuarioId) });

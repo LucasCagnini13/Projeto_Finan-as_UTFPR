@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import { BotaoPrimario } from "../../components/atoms/BotaoPrimario";
 import { CampoFormulario } from "../../components/molecules/CampoFormulario";
 import { pagamentoChaveListar } from "../../services/chavesConsulta";
-import { pagamentoCriar } from "../../services/pagamentoService";
+import { pagamentoCriar, pagamentoLembreteAgendar } from "../../services/pagamentoService";
 import { dataIsoMontar, dataMascaraAplicar } from "../../services/transacaoService";
 import { valorInterpretar, valorMascaraAplicar } from "../../services/valorFormatar";
 import { sessaoUsuarioObter } from "../../store/sessaoSlice";
@@ -34,6 +34,7 @@ export function PagamentoCriarScreen({ navigation }) {
     const oCriar = useMutation({
         mutationFn: (oPagamento) => pagamentoCriar(nUsuarioId, oPagamento),
         onSuccess: async (oPagamento) => {
+            await pagamentoLembreteAgendar(oPagamento);
             await oConsultaCliente.invalidateQueries({ queryKey: pagamentoChaveListar(nUsuarioId) });
             setCConfirmacao(`Conta cadastrada. Lembrete de ${oPagamento.nLembreteDias} dia(s) salvo.`);
         }

@@ -312,7 +312,7 @@ Não coloque `fetch` dentro de atom ou molecule.
 
 ## 7. Backend
 
-Arquitetura: **MVC** + **Prisma** + **Singleton** no Express.
+Arquitetura: **TypeScript** + **MVC** + **Prisma** + **Singleton** no Express. Os arquivos da API usam a extensão `.ts`.
 
 ```text
 rota → controller → service → model → Prisma
@@ -390,11 +390,11 @@ Se o Prisma usar colunas sem prefixo (`id`, `usuarioId`), a conversão para Hung
 | Screen | PascalCase + `Screen` | `TransacaoListarScreen.jsx` |
 | Slice Redux | entidade + `Slice` | `transacaoSlice.js` |
 | Service frontend | entidade + `Service` | `transacaoService.js` |
-| Controller | entidade + `Controller` | `transacaoController.js` |
-| Model | entidade + `Model` | `transacaoModel.js` |
-| View | entidade + `View` | `transacaoView.js` |
-| Service backend | entidade + `Servico` | `TransacaoServico.js` |
-| Rota | entidade + `Routes` | `transacaoRoutes.js` |
+| Controller | entidade + `Controller` | `transacaoController.ts` |
+| Model | entidade + `Model` | `transacaoModel.ts` |
+| View | entidade + `View` | `transacaoView.ts` |
+| Service backend | entidade + `Servico` | `TransacaoServico.ts` |
+| Rota | entidade + `Routes` | `transacaoRoutes.ts` |
 
 O nome do arquivo descreve a entidade. Os métodos de dentro descrevem a ação.
 

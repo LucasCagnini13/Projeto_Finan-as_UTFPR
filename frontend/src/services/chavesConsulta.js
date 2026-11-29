@@ -6,8 +6,8 @@ export function saldoChaveObter(nUsuarioId) {
     return ["saldo", "obter", nUsuarioId];
 }
 
-export function transacaoChaveListar(nUsuarioId) {
-    return ["transacao", "listar", nUsuarioId];
+export function transacaoChaveListar(nUsuarioId, oFiltro) {
+    return ["transacao", "listar", nUsuarioId, oFiltro || null];
 }
 
 export function categoriaChaveListar(nUsuarioId) {

@@ -1,14 +1,5 @@
-import { atrasoSimular } from "./atrasoSimular";
+import { apiArquivoBaixar, apiArquivoEnviar, apiChamar } from "./apiCliente";
 import { valorInterpretar } from "./valorFormatar";
-import {
-    transacaoBuscarCopia,
-    transacaoComprovanteDefinir,
-    transacaoListarFalharConsumir,
-    transacaoListaCopiar,
-    transacaoMemoriaAtualizar,
-    transacaoMemoriaCriar,
-    transacaoMemoriaExcluir
-} from "./memoriaFinanceira";
 
 export function dataIsoMontar(cData) {
     const mPartes = cData.trim().split("/");
@@ -151,72 +142,121 @@ function lancamentoValidar(oLancamento) {
     return null;
 }
 
-export async function transacaoListar(nUsuarioId) {
-    await atrasoSimular();
+function lancamentoCorpo(oLancamento) {
+    return {
+        cDescricao: oLancamento.cDescricao,
+        nValor: oLancamento.nValor,
+        lEntrada: Boolean(oLancamento.lEntrada),
+        cData: oLancamento.cData,
+        cLocal: oLancamento.cLocal,
+        nCategoriaId: oLancamento.nCategoriaId
+    };
+}
 
-    if (transacaoListarFalharConsumir(nUsuarioId)) {
-        throw new Error("Não foi possível carregar os lançamentos.");
+function filtroConsultaMontar(oFiltro) {
+    const mParametros = new URLSearchParams();
+
+    if (!oFiltro) {
+        return "";
     }
 
-    return transacaoListaCopiar(nUsuarioId);
+    if (oFiltro.cPeriodoInicio) {
+        mParametros.set("cPeriodoInicio", oFiltro.cPeriodoInicio);
+    }
+
+    if (oFiltro.cPeriodoFim) {
+        mParametros.set("cPeriodoFim", oFiltro.cPeriodoFim);
+    }
+
+    if (oFiltro.nCategoriaId) {
+        mParametros.set("nCategoriaId", String(oFiltro.nCategoriaId));
+    }
+
+    if (oFiltro.cTipo) {
+        mParametros.set("cTipo", oFiltro.cTipo);
+    }
+
+    const nValorMin = valorInterpretar(oFiltro.cValorMin);
+    const nValorMax = valorInterpretar(oFiltro.cValorMax);
+
+    if (oFiltro.cValorMin && nValorMin === null) {
+        mParametros.set("nValorMin", oFiltro.cValorMin);
+    } else if (nValorMin !== null) {
+        mParametros.set("nValorMin", String(nValorMin));
+    }
+
+    if (oFiltro.cValorMax && nValorMax === null) {
+        mParametros.set("nValorMax", oFiltro.cValorMax);
+    } else if (nValorMax !== null) {
+        mParametros.set("nValorMax", String(nValorMax));
+    }
+
+    const cConsulta = mParametros.toString();
+    return cConsulta ? `?${cConsulta}` : "";
+}
+
+export async function transacaoListar(nUsuarioId, oFiltro) {
+    const oJson = await apiChamar(`/transacoes${filtroConsultaMontar(oFiltro)}`);
+    return oJson.mDados || [];
 }
 
 export async function transacaoBuscar(nUsuarioId, nLancamentoId) {
-    await atrasoSimular(300);
-    const oTransacao = transacaoBuscarCopia(nUsuarioId, nLancamentoId);
-
-    if (!oTransacao) {
-        throw new Error("Lançamento não encontrado.");
-    }
-
-    return oTransacao;
+    const oJson = await apiChamar(`/transacoes/${nLancamentoId}`);
+    return oJson.oDado;
 }
 
 export async function transacaoCriar(nUsuarioId, oLancamento) {
-    await atrasoSimular();
     const oErro = lancamentoValidar(oLancamento);
 
     if (oErro) {
         throw Object.assign(new Error(oErro.cMensagem), { cCampo: oErro.cCampo });
     }
 
-    return transacaoMemoriaCriar(nUsuarioId, oLancamento);
+    const oJson = await apiChamar("/transacoes", {
+        cMetodo: "POST",
+        oCorpo: lancamentoCorpo(oLancamento)
+    });
+
+    return oJson.oDado;
 }
 
 export async function transacaoAtualizar(nUsuarioId, oLancamento) {
-    await atrasoSimular();
     const oErro = lancamentoValidar(oLancamento);
 
     if (oErro) {
         throw Object.assign(new Error(oErro.cMensagem), { cCampo: oErro.cCampo });
     }
 
-    const oResultado = transacaoMemoriaAtualizar(nUsuarioId, oLancamento);
+    const oJson = await apiChamar(`/transacoes/${oLancamento.nId}`, {
+        cMetodo: "PUT",
+        oCorpo: lancamentoCorpo(oLancamento)
+    });
 
-    if (!oResultado.lSucesso) {
-        throw new Error(oResultado.cMensagem);
-    }
-
-    return oResultado.oTransacao;
+    return oJson.oDado;
 }
 
 export async function transacaoExcluir(nUsuarioId, nLancamentoId) {
-    await atrasoSimular();
-    const oResultado = transacaoMemoriaExcluir(nUsuarioId, nLancamentoId);
-
-    if (!oResultado.lSucesso) {
-        throw new Error(oResultado.cMensagem);
-    }
+    await apiChamar(`/transacoes/${nLancamentoId}`, { cMetodo: "DELETE" });
 }
 
-export async function transacaoComprovanteAnexar(nUsuarioId, nLancamentoId, cComprovanteUri) {
-    await atrasoSimular(300);
-    const oResultado = transacaoComprovanteDefinir(nUsuarioId, nLancamentoId, cComprovanteUri);
+export async function transacaoComprovanteAnexar(nUsuarioId, nLancamentoId, oAsset) {
+    const oDados = new FormData();
+    const cNome = oAsset.fileName || oAsset.name || "comprovante.jpg";
+    const cTipo = oAsset.mimeType || "image/jpeg";
 
-    if (!oResultado.lSucesso) {
-        throw new Error(oResultado.cMensagem);
+    if (oAsset.file) {
+        oDados.append("cArquivo", oAsset.file, cNome);
+    } else {
+        const oOrigem = await fetch(oAsset.uri);
+        const oBlob = await oOrigem.blob();
+        oDados.append("cArquivo", oBlob, cNome);
     }
 
-    return oResultado.oTransacao;
+    const oJson = await apiArquivoEnviar(`/transacoes/${nLancamentoId}/comprovante`, oDados);
+    return oJson.oDado;
+}
+
+export async function transacaoComprovanteBaixar(nLancamentoId) {
+    return apiArquivoBaixar(`/transacoes/${nLancamentoId}/comprovante`);
 }
 

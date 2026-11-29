@@ -1,14 +1,11 @@
-import { atrasoSimular } from "./atrasoSimular";
-import { rendaListaCopiar, rendaMemoriaIncluir } from "./memoriaFinanceira";
+import { apiChamar } from "./apiCliente";
 
-export async function rendaListar(nUsuarioId) {
-    await atrasoSimular();
-    return rendaListaCopiar(nUsuarioId);
+export async function rendaListar() {
+    const oJson = await apiChamar("/rendas");
+    return oJson.mDados || [];
 }
 
 export async function rendaCriar(nUsuarioId, oRenda) {
-    await atrasoSimular();
-
     if (!oRenda.cDescricao || !oRenda.cDescricao.trim()) {
         throw new Error("Informe a descrição.");
     }
@@ -17,5 +14,14 @@ export async function rendaCriar(nUsuarioId, oRenda) {
         throw new Error("Informe um valor maior que zero.");
     }
 
-    return rendaMemoriaIncluir(nUsuarioId, oRenda);
+    const oJson = await apiChamar("/rendas", {
+        cMetodo: "POST",
+        oCorpo: {
+            cDescricao: oRenda.cDescricao,
+            nValor: oRenda.nValor,
+            lRecorrente: Boolean(oRenda.lRecorrente)
+        }
+    });
+
+    return oJson.oDado;
 }

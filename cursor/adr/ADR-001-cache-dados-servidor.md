@@ -22,7 +22,7 @@ Os dados que pertencem ao servidor ficam no TanStack Query, com chaves estáveis
 - `investimentoChaveListar(nUsuarioId)`
 - `investimentoChaveBuscar(nUsuarioId, nInvestimentoId)`
 
-O filtro não entra na chave. A consulta guarda a lista inteira e a tela deriva a lista visível com o filtro do Redux. Filtros, modais e a sessão (`lAutenticado`, `oUsuario`) ficam no Redux. Mutação bem-sucedida invalida as chaves afetadas. Nesta fase não há atualização otimista.
+O filtro de movimentação entra na chave `transacaoChaveListar`, porque a lista filtrada vem da API. O estado do modal continua no Redux. Filtros, modais e a sessão (`lAutenticado`, `oUsuario`) ficam no Redux. Mutação bem-sucedida invalida as chaves afetadas. Nesta fase não há atualização otimista.
 
 Enquanto não houver API, o serviço devolve o mock no mesmo formato húngaro que a tela espera.
 

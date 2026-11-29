@@ -12,7 +12,7 @@ import { PagamentoLista } from "../../components/organisms/PagamentoLista";
 import { ResumoEntradaSaida } from "../../components/organisms/ResumoEntradaSaida";
 import { SaldoResumoCard } from "../../components/organisms/SaldoResumoCard";
 import { pagamentoChaveListar, saldoChaveObter } from "../../services/chavesConsulta";
-import { pagamentoListar } from "../../services/pagamentoService";
+import { pagamentoLembreteAberto, pagamentoListar } from "../../services/pagamentoService";
 import { saldoObter } from "../../services/saldoService";
 import { sessaoUsuarioObter } from "../../store/sessaoSlice";
 import { oCores } from "../../theme/cores";
@@ -31,7 +31,10 @@ export function InicioScreen({ navigation }) {
         queryFn: () => pagamentoListar(nUsuarioId),
         enabled: nUsuarioId !== undefined && nUsuarioId !== null
     });
-    const mProximos = (oPagamentos.data || []).filter((oPagamento) => !oPagamento.lPago).slice(0, 2);
+    const mProximos = (oPagamentos.data || [])
+        .filter((oPagamento) => !oPagamento.lPago)
+        .sort((oA, oB) => Number(pagamentoLembreteAberto(oB)) - Number(pagamentoLembreteAberto(oA)))
+        .slice(0, 2);
 
     function historicoAbrir() {
         navigation.getParent()?.navigate("Financas", { screen: "FinancaListar" });

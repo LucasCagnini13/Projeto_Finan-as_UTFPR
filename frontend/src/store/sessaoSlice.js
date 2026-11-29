@@ -2,7 +2,8 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const oEstadoInicial = {
     lAutenticado: false,
-    oUsuario: null
+    oUsuario: null,
+    cToken: ""
 };
 
 const sessaoSlice = createSlice({
@@ -10,12 +11,26 @@ const sessaoSlice = createSlice({
     initialState: oEstadoInicial,
     reducers: {
         sessaoIniciar(oEstado, oAcao) {
+            const oPayload = oAcao.payload || {};
+            const lEmbrulho = Boolean(oPayload.oUsuario);
+            const oUsuario = lEmbrulho ? oPayload.oUsuario : oPayload;
+
             oEstado.lAutenticado = true;
-            oEstado.oUsuario = oAcao.payload;
+            oEstado.oUsuario = {
+                nId: oUsuario.nId,
+                cNome: oUsuario.cNome,
+                cEmail: oUsuario.cEmail,
+                cCpf: oUsuario.cCpf
+            };
+
+            if (lEmbrulho && oPayload.cToken) {
+                oEstado.cToken = oPayload.cToken;
+            }
         },
         sessaoEncerrar(oEstado) {
             oEstado.lAutenticado = false;
             oEstado.oUsuario = null;
+            oEstado.cToken = "";
         }
     }
 });
@@ -28,6 +43,10 @@ export function sessaoAutenticadaObter(oEstado) {
 
 export function sessaoUsuarioObter(oEstado) {
     return oEstado.sessao.oUsuario;
+}
+
+export function sessaoTokenObter(oEstado) {
+    return oEstado.sessao.cToken;
 }
 
 export default sessaoSlice.reducer;

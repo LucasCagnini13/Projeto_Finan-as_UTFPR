@@ -6,6 +6,9 @@ node_modules/
 .env.*
 !.env.example
 
+# Arquivos enviados pelo aplicativo
+backend/uploads/
+
 # Builds e caches
 dist/
 build/
@@ -13,6 +16,9 @@ coverage/
 .expo/
 .expo-shared/
 *.tsbuildinfo
+
+# Dados locais do Redis
+*.rdb
 
 # Logs
 *.log

@@ -10,7 +10,7 @@ import { FiltroMovimentacao } from "../../components/organisms/FiltroMovimentaca
 import { TransacaoLista } from "../../components/organisms/TransacaoLista";
 import { categoriaListar } from "../../services/categoriaService";
 import { categoriaChaveListar, transacaoChaveListar } from "../../services/chavesConsulta";
-import { transacaoFiltrar, transacaoListar } from "../../services/transacaoService";
+import { transacaoListar } from "../../services/transacaoService";
 import { filtroDefinir, filtroLimpar, filtroModalDefinir, filtroObter } from "../../store/filtroSlice";
 import { sessaoUsuarioObter } from "../../store/sessaoSlice";
 import { oCores } from "../../theme/cores";
@@ -19,9 +19,17 @@ export function FinancaListarScreen({ navigation }) {
     const dispatch = useDispatch();
     const nUsuarioId = useSelector(sessaoUsuarioObter)?.nId;
     const oFiltro = useSelector(filtroObter);
+    const oFiltroConsulta = {
+        cPeriodoInicio: oFiltro.cPeriodoInicio,
+        cPeriodoFim: oFiltro.cPeriodoFim,
+        nCategoriaId: oFiltro.nCategoriaId,
+        cTipo: oFiltro.cTipo,
+        cValorMin: oFiltro.cValorMin,
+        cValorMax: oFiltro.cValorMax
+    };
     const oTransacoes = useQuery({
-        queryKey: transacaoChaveListar(nUsuarioId),
-        queryFn: () => transacaoListar(nUsuarioId),
+        queryKey: transacaoChaveListar(nUsuarioId, oFiltroConsulta),
+        queryFn: () => transacaoListar(nUsuarioId, oFiltroConsulta),
         enabled: nUsuarioId !== undefined && nUsuarioId !== null
     });
     const oCategorias = useQuery({
@@ -29,7 +37,7 @@ export function FinancaListarScreen({ navigation }) {
         queryFn: () => categoriaListar(nUsuarioId),
         enabled: nUsuarioId !== undefined && nUsuarioId !== null
     });
-    const mVisiveis = transacaoFiltrar(oTransacoes.data || [], oFiltro);
+    const mVisiveis = oTransacoes.data || [];
     const lFiltroAtivo = Boolean(
         oFiltro.cPeriodoInicio ||
         oFiltro.cPeriodoFim ||

@@ -1,7 +1,6 @@
-import { atrasoSimular } from "./atrasoSimular";
-import { saldoCopiar } from "./memoriaFinanceira";
+import { apiChamar } from "./apiCliente";
 
-export async function saldoObter(nUsuarioId) {
-    await atrasoSimular();
-    return saldoCopiar(nUsuarioId);
+export async function saldoObter() {
+    const oJson = await apiChamar("/saldo");
+    return oJson.oDado;
 }

@@ -1,0 +1,105 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Usuario {
+    id          Int          @id @default(autoincrement())
+    nome        String
+    email       String       @unique
+    cpf         String       @unique
+    senhaHash   String
+    criadoEm    DateTime     @default(now())
+    categorias  Categoria[]
+    transacoes  Transacao[]
+    pagamentos  Pagamento[]
+    rendas        Renda[]
+    autorizacao   Autorizacao?
+    investimentos Investimento[]
+}
+
+model Categoria {
+    id         Int         @id @default(autoincrement())
+    usuarioId  Int
+    nome       String
+    cor        String
+    usuario    Usuario     @relation(fields: [usuarioId], references: [id])
+    transacoes Transacao[]
+
+    @@unique([usuarioId, nome])
+    @@index([usuarioId])
+}
+
+model Transacao {
+    id              Int        @id @default(autoincrement())
+    usuarioId       Int
+    categoriaId     Int?
+    pagamentoId     Int?       @unique
+    descricao       String
+    valor           Decimal    @db.Decimal(12, 2)
+    entrada         Boolean
+    data            String
+    local           String     @default("")
+    comprovanteUri  String     @default("")
+    somenteExibicao Boolean    @default(false)
+    usuario         Usuario    @relation(fields: [usuarioId], references: [id])
+    categoria       Categoria? @relation(fields: [categoriaId], references: [id])
+    pagamento       Pagamento? @relation(fields: [pagamentoId], references: [id])
+    renda           Renda?
+
+    @@index([usuarioId])
+}
+
+model Pagamento {
+    id            Int       @id @default(autoincrement())
+    usuarioId     Int
+    descricao     String
+    valor         Decimal   @db.Decimal(12, 2)
+    vencimento    String
+    periodicidade String
+    lembreteDias  Int
+    pago          Boolean   @default(false)
+    icone         String    @default("receipt-outline")
+    usuario       Usuario   @relation(fields: [usuarioId], references: [id])
+    transacao     Transacao?
+
+    @@index([usuarioId])
+}
+
+model Renda {
+    id           Int        @id @default(autoincrement())
+    usuarioId    Int
+    lancamentoId Int?       @unique
+    descricao    String
+    valor        Decimal    @db.Decimal(12, 2)
+    recorrente   Boolean    @default(false)
+    usuario      Usuario    @relation(fields: [usuarioId], references: [id])
+    transacao    Transacao? @relation(fields: [lancamentoId], references: [id])
+
+    @@index([usuarioId])
+}
+
+model Investimento {
+    id             Int     @id @default(autoincrement())
+    usuarioId      Int
+    ativo          String
+    quantidade     Decimal @db.Decimal(12, 4)
+    valorInvestido Decimal @db.Decimal(12, 2)
+    valorAtual     Decimal @db.Decimal(12, 2)
+    instituicao    String
+    usuario        Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+    @@index([usuarioId])
+}
+
+model Autorizacao {
+    id           Int     @id @default(autoincrement())
+    usuarioId    Int     @unique
+    bancoCentral Boolean @default(false)
+    b3           Boolean @default(false)
+    usuario      Usuario @relation(fields: [usuarioId], references: [id])
+}

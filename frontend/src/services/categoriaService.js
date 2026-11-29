@@ -1,17 +1,19 @@
-import { atrasoSimular } from "./atrasoSimular";
-import { categoriaListaCopiar, categoriaMemoriaIncluir } from "./memoriaFinanceira";
+import { apiChamar } from "./apiCliente";
 
-export async function categoriaListar(nUsuarioId) {
-    await atrasoSimular();
-    return categoriaListaCopiar(nUsuarioId);
+export async function categoriaListar() {
+    const oJson = await apiChamar("/categorias");
+    return oJson.mDados || [];
 }
 
 export async function categoriaCriar(nUsuarioId, cNome) {
-    await atrasoSimular();
-
     if (!cNome || !cNome.trim()) {
         throw new Error("Informe o nome da categoria.");
     }
 
-    return categoriaMemoriaIncluir(nUsuarioId, cNome);
+    const oJson = await apiChamar("/categorias", {
+        cMetodo: "POST",
+        oCorpo: { cNome }
+    });
+
+    return oJson.oDado;
 }

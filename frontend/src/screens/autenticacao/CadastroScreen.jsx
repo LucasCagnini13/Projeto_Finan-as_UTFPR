@@ -71,7 +71,10 @@ export function CadastroScreen({ navigation }) {
             return;
         }
 
-        dispatch(sessaoIniciar(oResultado.oUsuario));
+        dispatch(sessaoIniciar({
+            oUsuario: oResultado.oUsuario,
+            cToken: oResultado.cToken
+        }));
     }
 
     return (
